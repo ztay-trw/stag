@@ -81,6 +81,16 @@ namespace stag {
 							  const std::vector<int>& ids = std::vector<int>(),
 							  const cv::Scalar& borderColor = cv::Scalar(50, 255, 50) );
 
+	bool decodeKnownCirclePose(
+		const cv::Mat& image,
+		int libraryHD,
+		const cv::Point2f& centerPx,
+		float circleRadiusPx,
+		float angleDeg,
+		int& id,
+		int& shift,
+		int errorCorrection = -1
+	);
 } // stag
 
 #endif //STAG_STAG_H

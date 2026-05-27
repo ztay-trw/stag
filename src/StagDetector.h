@@ -32,6 +32,12 @@ class StagDetector
 	void fillCodeLocations();
 	cv::Mat createMatFromPolarCoords(double radius, double radians, double circleRadius);
 
+	Codeword readCodeFromCirclePose(
+		const cv::Point2d& centerPx,
+		double circleRadiusPx,
+		double angleDeg
+	);
+
 public:
 	/**
 	 * Initializes StagDetector
@@ -56,6 +62,15 @@ public:
 	 * @param path Path where the images are going to be created. Directory must exist, otherwise images cannot be saved.
 	 */
 	void logResults(const string& path = "");
+
+	bool decodeKnownCirclePose(
+		const cv::Mat& inImage,
+		const cv::Point2d& centerPx,
+		double circleRadiusPx,
+		double angleDeg,
+		int& id,
+		int& shift
+	);
 };
 
 

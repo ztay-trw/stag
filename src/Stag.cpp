@@ -87,6 +87,63 @@ namespace stag {
 			}
 		}
 	}
+	bool decodeKnownCirclePose(
+		const cv::Mat& image,
+		int libraryHD,
+		const cv::Point2f& centerPx,
+		float circleRadiusPx,
+		float angleDeg,
+		int& id,
+		int& shift,
+		int errorCorrection
+	)
+	{
+		cv::Mat grayImage;
+
+		if (image.channels() == 1)
+		{
+			grayImage = image;
+		}
+		else if (image.channels() == 3)
+		{
+			cv::cvtColor(image, grayImage, cv::COLOR_BGR2GRAY);
+		}
+		else if (image.channels() == 4)
+		{
+			cv::cvtColor(image, grayImage, cv::COLOR_BGRA2GRAY);
+		}
+		else
+		{
+			throw std::invalid_argument(
+				"Invalid image color space. Supported color spaces are: [GRAYSCALE, BGR, BGRA]."
+			);
+		}
+
+		std::set<int> possibleHDs = {11, 13, 15, 17, 19, 21, 23};
+
+		if (possibleHDs.count(libraryHD) == 0)
+		{
+			throw std::invalid_argument(
+				"Invalid library HD " + std::to_string(libraryHD)
+			);
+		}
+
+		if (errorCorrection == -1)
+		{
+			errorCorrection = (libraryHD - 1) / 2;
+		}
+
+		StagDetector detector(libraryHD, errorCorrection);
+
+		return detector.decodeKnownCirclePose(
+			grayImage,
+			cv::Point2d(centerPx.x, centerPx.y),
+			static_cast<double>(circleRadiusPx),
+			static_cast<double>(angleDeg),
+			id,
+			shift
+		);
+	}
 
 } // stag
 

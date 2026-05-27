@@ -103,6 +103,87 @@ Codeword StagDetector::readCode(const Quad &q)
 	return c;
 }
 
+Codeword StagDetector::readCodeFromCirclePose(
+    const cv::Point2d& centerPx,
+    double circleRadiusPx,
+    double angleDeg
+)
+{
+    std::vector<unsigned char> samples(48);
+
+    // In fillCodeLocations(), the visible code circle is built around
+    // canonical center (0.5, 0.5), with outerCircleRadius = 0.4.
+    const double CANONICAL_OUTER_CIRCLE_RADIUS = 0.4;
+
+    double scale = circleRadiusPx / CANONICAL_OUTER_CIRCLE_RADIUS;
+
+    double angleRad = angleDeg * CV_PI / 180.0;
+
+    double cosA = std::cos(angleRad);
+    double sinA = std::sin(angleRad);
+
+    for (int i = 0; i < 48; i++)
+    {
+        double canonicalX = codeLocs[i].at<double>(0);
+        double canonicalY = codeLocs[i].at<double>(1);
+
+        double dx = canonicalX - 0.5;
+        double dy = canonicalY - 0.5;
+
+        double imageX = centerPx.x + ((dx * cosA) - (dy * sinA)) * scale;
+        double imageY = centerPx.y + ((dx * sinA) + (dy * cosA)) * scale;
+
+        samples[i] = readPixelSafeBilinear(
+            image,
+            cv::Point2d(imageX, imageY)
+        );
+    }
+
+    // Threshold only the 48 code samples.
+    // Do not include blackLocs/whiteLocs here because those depend on the square border.
+    cv::threshold(
+        samples,
+        samples,
+        0,
+        255,
+        cv::THRESH_OTSU + cv::THRESH_BINARY_INV
+    );
+
+    Codeword c;
+
+    for (int i = 0; i < 48; i++)
+    {
+        c[i] = samples[i] / 255;
+    }
+
+    return c;
+}
+
+bool StagDetector::decodeKnownCirclePose(
+    const cv::Mat& inImage,
+    const cv::Point2d& centerPx,
+    double circleRadiusPx,
+    double angleDeg,
+    int& id,
+    int& shift
+)
+{
+    image = inImage;
+
+    Codeword codeword = readCodeFromCirclePose(
+        centerPx,
+        circleRadiusPx,
+        angleDeg
+    );
+
+    return decoder.decode(
+        codeword,
+        errorCorrection,
+        id,
+        shift
+    );
+}
+
 void StagDetector::fillCodeLocations()
 {
 	// fill coordinates to be sampled
