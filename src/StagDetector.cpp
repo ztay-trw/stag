@@ -103,6 +103,122 @@ Codeword StagDetector::readCode(const Quad &q)
 	return c;
 }
 
+Codeword StagDetector::readCodeFromEllipsePose(
+    const cv::Point2d& centerPx,
+    double majorRadiusPx,
+    double minorRadiusPx,
+    double ellipseAngleDeg,
+    double codeAngleDeg,
+    std::vector<cv::Point2f>* outSamplePts
+)
+{
+    std::vector<unsigned char> samples(48);
+
+    if (outSamplePts)
+    {
+        outSamplePts->clear();
+    }
+
+    const double CANONICAL_OUTER_CIRCLE_RADIUS = 0.4;
+
+    double ellipseAngleRad = ellipseAngleDeg * CV_PI / 180.0;
+    double codeAngleRad = codeAngleDeg * CV_PI / 180.0;
+
+    double cosE = std::cos(ellipseAngleRad);
+    double sinE = std::sin(ellipseAngleRad);
+
+    double cosC = std::cos(codeAngleRad);
+    double sinC = std::sin(codeAngleRad);
+
+    cv::Point2d ellipseXAxis(cosE, sinE);
+    cv::Point2d ellipseYAxis(-sinE, cosE);
+
+    for (int i = 0; i < 48; i++)
+    {
+        double canonicalX = codeLocs[i].at<double>(0);
+        double canonicalY = codeLocs[i].at<double>(1);
+
+        double dx = (canonicalX - 0.5) / CANONICAL_OUTER_CIRCLE_RADIUS;
+        double dy = (canonicalY - 0.5) / CANONICAL_OUTER_CIRCLE_RADIUS;
+
+        // Rotate the code layout. This determines which bit lands where.
+        double rx = (dx * cosC) - (dy * sinC);
+        double ry = (dx * sinC) + (dy * cosC);
+
+        // Stretch into the observed ellipse.
+        cv::Point2d p =
+            centerPx +
+            (ellipseXAxis * (rx * majorRadiusPx)) +
+            (ellipseYAxis * (ry * minorRadiusPx));
+
+        if (outSamplePts)
+        {
+            outSamplePts->push_back(
+                cv::Point2f(
+                    static_cast<float>(p.x),
+                    static_cast<float>(p.y)
+                )
+            );
+        }
+
+        samples[i] = readPixelSafeBilinear(
+            image,
+            p
+        );
+    }
+
+    cv::threshold(
+        samples,
+        samples,
+        0,
+        255,
+        cv::THRESH_OTSU + cv::THRESH_BINARY_INV
+    );
+
+    Codeword c;
+
+    for (int i = 0; i < 48; i++)
+    {
+        c[i] = samples[i] / 255;
+    }
+
+    return c;
+}
+
+bool StagDetector::decodeKnownEllipsePose(
+    const cv::Mat& inImage,
+    const cv::Point2d& centerPx,
+    double majorRadiusPx,
+    double minorRadiusPx,
+    double ellipseAngleDeg,
+    double codeAngleDeg,
+    int& id,
+    int& shift,
+    std::vector<cv::Point2f>* outSamplePts
+)
+{
+    image = inImage;
+
+    Codeword codeword = readCodeFromEllipsePose(
+        centerPx,
+        majorRadiusPx,
+        minorRadiusPx,
+        ellipseAngleDeg,
+        codeAngleDeg,
+        outSamplePts
+    );
+
+    return decoder.decode(
+        codeword,
+        errorCorrection,
+        id,
+        shift
+    );
+}
+
+
+
+
 Codeword StagDetector::readCodeFromCirclePose(
     const cv::Point2d& centerPx,
     double circleRadiusPx,

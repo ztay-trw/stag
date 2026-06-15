@@ -38,6 +38,15 @@ class StagDetector
 		double angleDeg
 	);
 
+	Codeword readCodeFromEllipsePose(
+		const cv::Point2d& centerPx,
+		double majorRadiusPx,
+		double minorRadiusPx,
+		double ellipseAngleDeg,
+		double codeAngleDeg,
+		std::vector<cv::Point2f>* outSamplePts = nullptr
+	);
+
 public:
 	/**
 	 * Initializes StagDetector
@@ -70,6 +79,18 @@ public:
 		double angleDeg,
 		int& id,
 		int& shift
+	);
+
+	bool decodeKnownEllipsePose(
+		const cv::Mat& inImage,
+		const cv::Point2d& centerPx,
+		double majorRadiusPx,
+		double minorRadiusPx,
+		double ellipseAngleDeg,
+		double codeAngleDeg,
+		int& id,
+		int& shift,
+		std::vector<cv::Point2f>* outSamplePts = nullptr
 	);
 };
 

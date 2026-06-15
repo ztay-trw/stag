@@ -3,7 +3,8 @@
 
 #include "opencv2/opencv.hpp"
 
-namespace stag {
+namespace stag
+{
 
 	/**
 	 * Detects markers in given image. Maximum possible error correction for the given libraryHD is used.
@@ -12,10 +13,10 @@ namespace stag {
 	 * @param output_corners The vector where the corners of detected markers are written into.
 	 * @param output_ids The vector where the ids of detected markers are written into.
 	 */
-	void detectMarkers( const cv::Mat& image,
-						int libraryHD,
-						std::vector<std::vector<cv::Point2f>>& output_corners,
-						std::vector<int>& output_ids);
+	void detectMarkers(const cv::Mat &image,
+					   int libraryHD,
+					   std::vector<std::vector<cv::Point2f>> &output_corners,
+					   std::vector<int> &output_ids);
 
 	/**
 	 * Detects markers in given image.
@@ -28,11 +29,11 @@ namespace stag {
 	 *  If set to -1, the max possible value for the given library HD
 	 *  is used.
 	 */
-	void detectMarkers( const cv::Mat& image,
-						int libraryHD,
-						std::vector<std::vector<cv::Point2f>>& output_corners,
-						std::vector<int>& output_ids,
-						int errorCorrection);
+	void detectMarkers(const cv::Mat &image,
+					   int libraryHD,
+					   std::vector<std::vector<cv::Point2f>> &output_corners,
+					   std::vector<int> &output_ids,
+					   int errorCorrection);
 
 	/**
 	 * Detects markers in given image. Maximum possible error correction for the given libraryHD is used.
@@ -42,11 +43,11 @@ namespace stag {
 	 * @param output_ids The vector where the ids of detected markers are written into.
 	 * @param output_rejectedImgPoints The vector where the corners of rejected squares are written into.
 	 */
-	void detectMarkers( const cv::Mat& image,
-						int libraryHD,
-						std::vector<std::vector<cv::Point2f>>& output_corners,
-						std::vector<int>& output_ids,
-						std::vector<std::vector<cv::Point2f>>& output_rejectedImgPoints);
+	void detectMarkers(const cv::Mat &image,
+					   int libraryHD,
+					   std::vector<std::vector<cv::Point2f>> &output_corners,
+					   std::vector<int> &output_ids,
+					   std::vector<std::vector<cv::Point2f>> &output_rejectedImgPoints);
 
 	/**
 	 * Detects markers in given image.
@@ -60,12 +61,12 @@ namespace stag {
 	 *  is used.
 	 * @param output_rejectedImgPoints The vector where the corners of rejected squares are written into.
 	 */
-	void detectMarkers( const cv::Mat& image,
-						int libraryHD,
-						std::vector<std::vector<cv::Point2f>>& output_corners,
-						std::vector<int>& output_ids,
-						int errorCorrection,
-						std::vector<std::vector<cv::Point2f>>& output_rejectedImgPoints);
+	void detectMarkers(const cv::Mat &image,
+					   int libraryHD,
+					   std::vector<std::vector<cv::Point2f>> &output_corners,
+					   std::vector<int> &output_ids,
+					   int errorCorrection,
+					   std::vector<std::vector<cv::Point2f>> &output_rejectedImgPoints);
 
 	/**
 	 * Draw detected markers in image
@@ -76,21 +77,33 @@ namespace stag {
 	 *
 	 * @throws invalid_argument If number of ids ist not zero and does not match number of markers.
 	 */
-	void drawDetectedMarkers( cv::Mat& image,
-							  const std::vector<std::vector<cv::Point2f>>& corners,
-							  const std::vector<int>& ids = std::vector<int>(),
-							  const cv::Scalar& borderColor = cv::Scalar(50, 255, 50) );
+	void drawDetectedMarkers(cv::Mat &image,
+							 const std::vector<std::vector<cv::Point2f>> &corners,
+							 const std::vector<int> &ids = std::vector<int>(),
+							 const cv::Scalar &borderColor = cv::Scalar(50, 255, 50));
 
 	bool decodeKnownCirclePose(
-		const cv::Mat& image,
+		const cv::Mat &image,
 		int libraryHD,
-		const cv::Point2f& centerPx,
+		const cv::Point2f &centerPx,
 		float circleRadiusPx,
 		float angleDeg,
-		int& id,
-		int& shift,
-		int errorCorrection = -1
-	);
+		int &id,
+		int &shift,
+		int errorCorrection = -1);
+
+	bool decodeKnownEllipsePose(
+		const cv::Mat &image,
+		int libraryHD,
+		const cv::Point2f &centerPx,
+		float majorRadiusPx,
+		float minorRadiusPx,
+		float ellipseAngleDeg,
+		float codeAngleDeg,
+		int &id,
+		int &shift,
+		int errorCorrection = -1,
+		std::vector<cv::Point2f> *outSamplePts = nullptr);
 } // stag
 
-#endif //STAG_STAG_H
+#endif // STAG_STAG_H
